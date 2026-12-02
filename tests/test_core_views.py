@@ -1839,3 +1839,18 @@ class TestHomePageView:
         assert response.context["occasion_upcoming_count"] == 1
         assert response.context["occasion_overdue_count"] == 0
         assert reverse("occasion-dashboard") in response.content.decode()
+
+
+@pytest.mark.django_db
+class TestWineImportRedirects:
+    def test_clear_preview_redirects_to_import_page(self, client, user):
+        client.force_login(user)
+        response = client.post(reverse("wine-import"), {"action": "clear"})
+        assert response.status_code == HTTPStatus.FOUND
+        assert response.url == reverse("wine-import")
+
+    def test_import_without_preview_redirects_with_message(self, client, user):
+        client.force_login(user)
+        response = client.post(reverse("wine-import"), {"action": "import"})
+        assert response.status_code == HTTPStatus.FOUND
+        assert response.url == reverse("wine-import")

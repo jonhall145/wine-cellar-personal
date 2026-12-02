@@ -2186,3 +2186,18 @@ def test_whisky_drink_record_delete_confirmation_renders(client, user, whisky_fa
 
     assert response.status_code == HTTPStatus.OK
     assert "Delete Drink Record" in response.content.decode()
+
+
+@pytest.mark.django_db
+class TestWhiskyImportRedirects:
+    def test_clear_preview_redirects_to_import_page(self, client, user):
+        client.force_login(user)
+        response = client.post(reverse("whisky-import"), {"action": "clear"})
+        assert response.status_code == HTTPStatus.FOUND
+        assert response.url == reverse("whisky-import")
+
+    def test_import_without_preview_redirects_with_message(self, client, user):
+        client.force_login(user)
+        response = client.post(reverse("whisky-import"), {"action": "import"})
+        assert response.status_code == HTTPStatus.FOUND
+        assert response.url == reverse("whisky-import")
