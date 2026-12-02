@@ -2,7 +2,10 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import redirect
 from django.urls import reverse
-from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.http import (
+    escape_leading_slashes,
+    url_has_allowed_host_and_scheme,
+)
 from django.views.generic import TemplateView
 
 from wine_cellar.apps.core.forms import CsvImportMappingForm, CsvImportUploadForm
@@ -109,12 +112,13 @@ class BaseCsvImportView(RequireMemberMixin, TemplateView):
 
     def _safe_redirect(self, request, fallback_url):
         """Redirect to a validated internal fallback URL."""
+        safe_fallback_url = escape_leading_slashes(fallback_url)
         if url_has_allowed_host_and_scheme(
-            url=fallback_url,
+            url=safe_fallback_url,
             allowed_hosts={request.get_host()},
             require_https=request.is_secure(),
         ):
-            return redirect(fallback_url)
+            return redirect(safe_fallback_url)
         return redirect("/")
 
     def handle_upload(self):
